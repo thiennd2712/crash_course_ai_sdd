@@ -1,9 +1,10 @@
 from pydantic import BaseModel
 
 
-class TextEntry(BaseModel):
+class ContentEntry(BaseModel):
     page: int
-    content: str
+    text: str
+    title: str | None = None
 
 
 class TableEntry(BaseModel):
@@ -25,10 +26,19 @@ class MetadataResponse(BaseModel):
     modification_date: str | None = None
 
 
+class KeywordEntry(BaseModel):
+    word: str
+    count: int
+
+
 class ConvertResponse(BaseModel):
     metadata: MetadataResponse
-    text: list[TextEntry]
+    content: list[ContentEntry]
     tables: list[TableEntry]
+    contacts: list[str] = []
+    links: list[str] = []
+    keywords: list[KeywordEntry] = []
+    emails: list[str] = []
 
 
 class ErrorResponse(BaseModel):

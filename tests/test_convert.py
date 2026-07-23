@@ -59,6 +59,67 @@ class TestConvertValid:
         assert "encrypted" in resp.json()["error"].lower()
 
 
+class TestDecryption:
+    def test_encrypted_pdf_with_correct_password_returns_200(self, client, encrypted_pdf):
+        with open(encrypted_pdf, "rb") as f:
+            resp = client.post(
+                "/convert",
+                files={"file": ("enc.pdf", f, "application/pdf")},
+                data={"password": "password123"},
+            )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert "metadata" in body
+        assert "text" in body
+        assert "tables" in body
+        assert body["metadata"]["page_count"] == 1
+        assert "encrypted content" in body["text"][0]["content"].lower()
+
+    def test_encrypted_pdf_with_wrong_password_returns_401(self, client, encrypted_pdf):
+        with open(encrypted_pdf, "rb") as f:
+            resp = client.post(
+                "/convert",
+                files={"file": ("enc.pdf", f, "application/pdf")},
+                data={"password": "wrongpassword"},
+            )
+        assert resp.status_code == 401
+        assert resp.json()["error"] == "Incorrect password"
+
+    def test_encrypted_pdf_without_password_returns_400(self, client, encrypted_pdf):
+        with open(encrypted_pdf, "rb") as f:
+            resp = client.post(
+                "/convert", files={"file": ("enc.pdf", f, "application/pdf")}
+            )
+        assert resp.status_code == 400
+        assert (
+            resp.json()["error"]
+            == "PDF is encrypted. Please provide a password."
+        )
+
+    def test_encrypted_pdf_with_empty_password_returns_400(self, client, encrypted_pdf):
+        with open(encrypted_pdf, "rb") as f:
+            resp = client.post(
+                "/convert",
+                files={"file": ("enc.pdf", f, "application/pdf")},
+                data={"password": ""},
+            )
+        assert resp.status_code == 400
+        assert (
+            resp.json()["error"]
+            == "PDF is encrypted. Please provide a password."
+        )
+
+    def test_unencrypted_pdf_with_password_returns_200(self, client, text_pdf):
+        with open(text_pdf, "rb") as f:
+            resp = client.post(
+                "/convert",
+                files={"file": ("test.pdf", f, "application/pdf")},
+                data={"password": "somepassword"},
+            )
+        assert resp.status_code == 200
+        assert resp.json()["metadata"]["page_count"] == 2
+
+
 class TestConvertInvalid:
     def test_no_file_returns_400(self, client):
         resp = client.post("/convert")

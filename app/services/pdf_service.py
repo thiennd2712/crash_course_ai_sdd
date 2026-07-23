@@ -20,18 +20,27 @@ def _is_encrypted(exc: PdfminerException) -> bool:
     return False
 
 
-def convert_pdf(file: UploadFile) -> ConvertResponse:
+def convert_pdf(file: UploadFile, password: str | None = None) -> ConvertResponse:
     raw = file.file.read()
     file_size = len(raw)
+    password = password.strip() if password else ""
 
     try:
         pdf = pdfplumber.open(io.BytesIO(raw))
     except PdfminerException as exc:
-        if _is_encrypted(exc):
+        if not _is_encrypted(exc):
+            raise HTTPException(status_code=400, detail="Failed to read PDF") from exc
+
+        if not password:
             raise HTTPException(
-                status_code=400, detail="Encrypted PDFs are not supported"
+                status_code=400,
+                detail="PDF is encrypted. Please provide a password.",
             )
-        raise HTTPException(status_code=400, detail="Failed to read PDF") from exc
+
+        try:
+            pdf = pdfplumber.open(io.BytesIO(raw), password=password)
+        except Exception:
+            raise HTTPException(status_code=401, detail="Incorrect password")
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Failed to read PDF") from exc
 

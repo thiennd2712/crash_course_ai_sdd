@@ -23,5 +23,4 @@ response with:
 ## Out of scope (current iteration)
 
 - Image extraction, processing, or return.
-- Encrypted / password-protected PDFs (rejected with 400).
 - Multi-file / batch uploads.

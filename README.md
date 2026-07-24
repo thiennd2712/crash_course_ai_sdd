@@ -6,14 +6,14 @@ The course project is a **PDF-to-JSON Converter** REST API built with FastAPI, d
 
 ## Project: PDF-to-JSON Converter
 
-A REST API that converts PDF documents to structured JSON — extracting text, metadata, and tables.
+A REST API that converts PDF documents to structured JSON — extracting text, metadata, tables, contacts, links, titles, and keywords.
 
 ### API
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET` | `/health` | Health check |
-| `POST` | `/convert` | Upload a PDF (multipart), receive JSON with metadata, text, and tables |
+| `POST` | `/convert` | Upload a PDF (multipart), receive JSON with metadata, text, tables, contacts, links, titles, and keywords |
 
 ### Response Schema
 
@@ -26,12 +26,18 @@ A REST API that converts PDF documents to structured JSON — extracting text, m
     "title": null,
     "author": "Jane Doe"
   },
-  "text": [
-    { "page": 1, "content": "Page one text..." },
-    { "page": 2, "content": "Page two text..." }
+  "content": [
+    { "page": 1, "text": "Page one text...", "title": "Annual Report" },
+    { "page": 2, "text": "Page two text...", "title": null }
   ],
   "tables": [
     { "page": 1, "table_index": 0, "rows": [["Name", "Age"], ["Alice", "30"]] }
+  ],
+  "contacts": ["(555) 123-4567", "+1-800-555-0199"],
+  "links": ["https://example.com", "mailto:user@example.com"],
+  "keywords": [
+    { "word": "report", "count": 5 },
+    { "word": "annual", "count": 2 }
   ]
 }
 ```
@@ -46,16 +52,21 @@ A REST API that converts PDF documents to structured JSON — extracting text, m
 ### Setup
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate   # Windows
-# source .venv/bin/activate   # macOS/Linux
-pip install -r requirements.txt
+# Option 1: Using PowerShell (Windows)
+.\tasks.ps1 venv
+
+# Option 2: Using Make (requires make, e.g., Git Bash or WSL)
+make venv
 ```
 
 ### Run
 
 ```bash
-uvicorn run:app --reload
+# Option 1: PowerShell
+.\tasks.ps1 dev
+
+# Option 2: Make
+make dev
 ```
 
 Open http://localhost:8000/docs for interactive API docs.
@@ -63,12 +74,27 @@ Open http://localhost:8000/docs for interactive API docs.
 ### Test
 
 ```bash
-# Generate test PDF fixtures
-python tests/generate_fixtures.py
+# Option 1: PowerShell
+.\tasks.ps1 fixtures
+.\tasks.ps1 test
 
-# Run tests
-python -m pytest tests/
+# Option 2: Make
+make fixtures
+make test
 ```
+
+## Available Commands
+
+| Command | Description |
+|---------|-------------|
+| `venv` | Create virtual environment and install dependencies |
+| `install` | Install/update dependencies only |
+| `run` | Start the app with uvicorn |
+| `dev` | Start the app in development mode (auto-reload) |
+| `test` | Run all tests |
+| `test-verbose` | Run all tests with verbose output |
+| `fixtures` | Regenerate test PDF fixtures |
+| `clean` | Remove cache and build artifacts |
 
 ## Spec-Driven Development Workflow
 
@@ -78,13 +104,12 @@ This project follows Kiro's SDD methodology:
 Requirements  →  Design  →  Tasks  →  Implementation
 ```
 
-All spec artifacts live under `.kiro/specs/pdf-to-json-converter/`:
+All spec artifacts live under `.kiro/specs/`:
 
-| Artifact | File | Purpose |
-|----------|------|---------|
-| Requirements | `requirements.md` | User stories with EARS acceptance criteria |
-| Design | `design.md` | Architecture, data flow, APIs, error handling |
-| Tasks | `tasks.md` | Implementation checklist with requirement traceability |
+| Spec | Directory | Purpose |
+|------|-----------|---------|
+| PDF-to-JSON Converter | `.kiro/specs/pdf-to-json-converter/` | Core PDF extraction feature |
+| Content Extraction | `.kiro/specs/content-extraction/` | Contacts, links, titles, keywords |
 
 ### Steering
 
@@ -100,29 +125,35 @@ Project-wide conventions that guide every spec are stored in `.kiro/steering/`:
 
 ```text
 app/
-├── main.py              # App factory, middleware, error handlers
-├── models.py            # Pydantic schemas
+├── main.py                  # App factory, middleware, error handlers
+├── models.py                # Pydantic schemas
 ├── routes/
-│   └── convert.py       # POST /convert endpoint
+│   └── convert.py           # POST /convert endpoint
 ├── services/
-│   ├── validators.py    # Input validation (file presence, size, PDF magic)
-│   └── pdf_service.py   # PDF processing orchestration
+│   ├── validators.py        # Input validation (file presence, size, PDF magic)
+│   └── pdf_service.py       # PDF processing orchestration
 └── extractors/
-    ├── text.py          # Per-page text extraction
-    ├── metadata.py      # PDF info-dictionary extraction
-    └── tables.py        # Table extraction
+    ├── text.py              # Per-page text + title extraction
+    ├── metadata.py          # PDF info-dictionary extraction
+    ├── tables.py            # Table extraction
+    ├── contacts.py          # Phone number extraction
+    ├── links.py             # URL + hyperlink annotation extraction
+    └── keywords.py          # Keyword frequency extraction
 
 tests/
-├── conftest.py          # Shared fixtures
-├── test_convert.py      # Integration tests
-└── generate_fixtures.py # Test PDF generator
+├── conftest.py              # Shared fixtures
+├── test_convert.py          # Integration tests
+├── test_content.py          # Content extraction tests
+└── generate_fixtures.py     # Test PDF generator
 
 .kiro/
-├── steering/            # Project-wide conventions
-└── specs/               # Feature specs (one folder per feature)
+├── steering/                # Project-wide conventions
+└── specs/                   # Feature specs (one folder per feature)
 
-run.py                   # Entry point
-requirements.txt         # Dependencies
+run.py                       # Entry point
+requirements.txt             # Dependencies
+Makefile                     # Make commands (Linux/macOS/Git Bash)
+tasks.ps1                    # PowerShell commands (Windows)
 ```
 
 ## Tech Stack

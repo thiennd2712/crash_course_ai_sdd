@@ -11,15 +11,15 @@ class TestConvertValid:
         assert resp.status_code == 200
         body = resp.json()
         assert "metadata" in body
-        assert "text" in body
+        assert "content" in body
         assert "tables" in body
         assert body["metadata"]["page_count"] == 2
         assert body["metadata"]["filename"] == "test.pdf"
-        assert len(body["text"]) == 2
-        assert body["text"][0]["page"] == 1
-        assert body["text"][1]["page"] == 2
-        assert "page one" in body["text"][0]["content"].lower()
-        assert "page two" in body["text"][1]["content"].lower()
+        assert len(body["content"]) == 2
+        assert body["content"][0]["page"] == 1
+        assert body["content"][1]["page"] == 2
+        assert "page one" in body["content"][0]["text"].lower()
+        assert "page two" in body["content"][1]["text"].lower()
 
     def test_zero_page_pdf(self, client, zero_page_pdf):
         with open(zero_page_pdf, "rb") as f:
@@ -27,7 +27,7 @@ class TestConvertValid:
         assert resp.status_code == 200
         body = resp.json()
         assert body["metadata"]["page_count"] == 0
-        assert body["text"] == []
+        assert body["content"] == []
         assert body["tables"] == []
 
     def test_table_pdf_returns_tables(self, client, table_pdf):
@@ -49,8 +49,8 @@ class TestConvertValid:
         assert resp.status_code == 200
         body = resp.json()
         assert body["metadata"]["page_count"] == 1
-        assert len(body["text"]) == 1
-        assert body["text"][0]["content"] == "" or body["text"][0]["content"] is None
+        assert len(body["content"]) == 1
+        assert body["content"][0]["text"] == "" or body["content"][0]["text"] is None
 
     def test_encrypted_pdf_returns_400(self, client, encrypted_pdf):
         with open(encrypted_pdf, "rb") as f:

@@ -7,4 +7,8 @@ tests/fixtures/_placeholder.png
 .vscode
 .venv
 .env*
-local
+local/**
+!local/manual_test/send_pdf.py
+
+# opencode local reference copy (not the real config)
+opencode.jsonc

@@ -62,10 +62,18 @@ def _make_image_only_pdf(path: Path) -> None:
 
 def _make_encrypted_pdf(path: Path) -> None:
     from io import BytesIO
-    from pypdf import PdfWriter
+    from pypdf import PdfReader, PdfWriter
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(text="This is encrypted content.")
+
+    reader = PdfReader(BytesIO(pdf.output()))
 
     writer = PdfWriter()
-    writer.add_blank_page(100, 100)
+    for page in reader.pages:
+        writer.add_page(page)
     writer.encrypt("password123")
     with open(path, "wb") as f:
         writer.write(f)

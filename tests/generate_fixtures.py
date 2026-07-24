@@ -71,6 +71,82 @@ def _make_encrypted_pdf(path: Path) -> None:
         writer.write(f)
 
 
+def _make_contact_pdf(path: Path) -> None:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(text="Contact us at (555) 123-4567 or +1-800-555-0199.")
+    pdf.ln(10)
+    pdf.cell(text="Office: 555.123.4567 ext 123")
+    pdf.ln(10)
+    pdf.cell(text="No phone here: 12345 is too short.")
+    pdf.ln(10)
+    pdf.cell(text="Repeat: (555) 123-4567 should appear once.")
+    pdf.output(str(path))
+
+
+def _make_link_pdf(path: Path) -> None:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(text="Visit https://example.com for details.")
+    pdf.ln(10)
+    pdf.cell(text="Also see www.test.org and http://foo.bar/baz")
+    pdf.ln(10)
+    pdf.cell(text="Email: mailto:user@example.com")
+    pdf.ln(10)
+    pdf.cell(text="FTP: ftp://files.example.com/data")
+    pdf.ln(10)
+    pdf.cell(text="No link here: just plain text.")
+    pdf.output(str(path))
+
+
+def _make_keyword_pdf(path: Path) -> None:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    text = (
+        "the quick brown fox jumps over the lazy dog "
+        "the fox is quick and the dog is lazy "
+        "quick fox lazy dog the the the "
+    )
+    pdf.cell(text=text)
+    pdf.output(str(path))
+
+
+def _make_title_pdf(path: Path) -> None:
+    pdf = FPDF()
+
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=20)
+    pdf.cell(text="Annual Report")
+    pdf.ln(15)
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(text="This is the body content of the report.")
+
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(text="Page two has uniform font size throughout.")
+    pdf.ln(10)
+    pdf.cell(text="No larger text here at all.")
+
+    pdf.output(str(path))
+
+
+def _make_international_contact_pdf(path: Path) -> None:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=12)
+    pdf.cell(text="Vietnam: +99 88 7777 6666 North America: +1 844 555 0199")
+    pdf.ln(10)
+    pdf.cell(text="+99 88 7777 6655 Europe: +99 7 44 77 49 24")
+    pdf.ln(10)
+    pdf.cell(text="Australia: +99 411 555 342 Japan: +99 55 444 333 222 111")
+    pdf.ln(10)
+    pdf.cell(text="Email: contact@example.com Website: www.example.com")
+    pdf.output(str(path))
+
+
 def main() -> None:
     FIXTURES.mkdir(parents=True, exist_ok=True)
 
@@ -80,6 +156,11 @@ def main() -> None:
     _make_table_pdf(FIXTURES / "table.pdf")
     _make_image_only_pdf(FIXTURES / "image_only.pdf")
     _make_encrypted_pdf(FIXTURES / "encrypted.pdf")
+    _make_contact_pdf(FIXTURES / "contact_doc.pdf")
+    _make_link_pdf(FIXTURES / "link_doc.pdf")
+    _make_keyword_pdf(FIXTURES / "keyword_doc.pdf")
+    _make_title_pdf(FIXTURES / "title_doc.pdf")
+    _make_international_contact_pdf(FIXTURES / "international_contact.pdf")
 
     print("Fixtures generated.")
 

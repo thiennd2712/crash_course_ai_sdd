@@ -43,3 +43,28 @@ def encrypted_pdf():
 @pytest.fixture
 def non_pdf():
     return FIXTURES / "not_a_pdf.txt"
+
+
+@pytest.fixture
+def contact_doc_pdf():
+    return FIXTURES / "contact_doc.pdf"
+
+
+@pytest.fixture
+def link_doc_pdf():
+    return FIXTURES / "link_doc.pdf"
+
+
+@pytest.fixture
+def keyword_doc_pdf():
+    return FIXTURES / "keyword_doc.pdf"
+
+
+@pytest.fixture
+def title_doc_pdf():
+    return FIXTURES / "title_doc.pdf"
+
+
+@pytest.fixture
+def international_contact_pdf():
+    return FIXTURES / "international_contact.pdf"

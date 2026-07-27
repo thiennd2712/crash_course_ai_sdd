@@ -6,6 +6,7 @@ tests/fixtures/_placeholder.png
 
 .vscode
 .venv
-.env*
+.env
+.env.*
 local/**
 !local/manual_test/send_pdf.py

@@ -9,6 +9,3 @@ tests/fixtures/_placeholder.png
 .env*
 local/**
 !local/manual_test/send_pdf.py
-
-# opencode local reference copy (not the real config)
-opencode.jsonc
